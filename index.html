@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naš Kutak - Talli & Zoran</title>
+    <style>
+        :root {
+            --bg: #fff5f7;
+            --primary: #ff6b81;
+            --secondary: #feca57;
+            --text: #4b4b4b;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            transition: all 0.5s ease;
+        }
+
+        /* Login */
+        #login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #ff6b81, #feca57);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000;
+        }
+
+        .login-box {
+            background: white; padding: 40px; border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2); text-align: center;
+        }
+
+        input {
+            display: block; width: 280px; padding: 12px;
+            margin: 15px 0; border: 2px solid #eee; border-radius: 10px;
+            outline: none; transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        button {
+            background: var(--primary); color: white; border: none;
+            padding: 12px 30px; border-radius: 10px; cursor: pointer;
+            font-weight: bold; font-size: 16px;
+        }
+
+        /* Layout */
+        #main-content { display: none; padding: 20px; }
+
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        header {
+            text-align: center; padding: 40px 0;
+            background: white; border-radius: 20px;
+            margin-bottom: 30px; box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Admin Panel */
+        #admin-panel {
+            display: none; background: #2f3542; color: white;
+            padding: 20px; border-radius: 15px; margin-bottom: 20px;
+            border-left: 10px solid var(--primary);
+        }
+
+        .admin-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+        .admin-btns button { font-size: 12px; padding: 8px 15px; background: #57606f; }
+
+        .names-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .layout-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        }
+
+        @media (max-width: 800px) { .layout-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: white; padding: 25px; border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); min-height: 300px;
+            text-align: center;
+        }
+
+        /* Chat */
+        #chat-display {
+            height: 250px; overflow-y: auto;
+            border: 1px solid #f1f1f1; padding: 10px; margin-bottom: 10px;
+            border-radius: 10px; display: flex; flex-direction: column;
+            text-align: left;
+        }
+
+        .msg { margin-bottom: 10px; padding: 8px 12px; border-radius: 10px; max-width: 80%; }
+        .msg-Zoran { background: #e1f5fe; align-self: flex-start; }
+        .msg-Talli { background: #fff1f0; align-self: flex-end; }
+
+        /* Animacija Srca */
+        .heart {
+            position: fixed; color: var(--primary);
+            font-size: 20px; user-select: none; z-index: 1500;
+            pointer-events: none; animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <h1 style="color: var(--primary)">❤ Naš Kutak</h1>
+            <input type="text" id="username" placeholder="Korisničko ime">
+            <input type="password" id="password" placeholder="Lozinka">
+            <button onclick="checkLogin()">Prijavi se</button>
+            <p id="error" style="color: red; display: none; margin-top: 10px;">Netočna lozinka!</p>
+        </div>
+    </div>
+
+    <div id="main-content" class="container">
+        
+        <!-- ADMIN PANEL (Samo za Zorana) -->
+        <div id="admin-panel">
+            <h3>⚡ Admin Dashboard (Zoran)</h3>
+            <div class="admin-btns">
+                <button onclick="toggleEdit()">📝 Uredi Tekstove</button>
+                <button onclick="changeTheme('love')">🌸 Ljubavna</button>
+                <button onclick="changeTheme('dark')">🌙 Tamna</button>
+                <button onclick="changeTheme('summer')">☀️ Vesela</button>
+                <button onclick="spawnHearts()">💖 Aktiviraj Srca</button>
+            </div>
+        </div>
+
+        <header>
+            <div class="names-display">
+                <span id="name1">Zoran</span> ❤ <span id="name2">Talli</span>
+            </div>
+            <h1 id="main-title">Dobrodošli natrag!</h1>
+            <p id="sub-title">Ovo je naše posebno mjesto koje čuva naše trenutke.</p>
+        </header>
+
+        <div class="layout-grid">
+            <!-- BROJAČ DANA -->
+            <div class="card">
+                <h2>📊 Naša Priča</h2>
+                <div style="margin-top: 30px;">
+                    <p style="font-size: 1.2rem;">Zajedno smo već:</p>
+                    <strong id="days-counter" style="font-size: 4rem; color: var(--primary);">...</strong>
+                    <p style="font-size: 1.2rem; font-weight: bold;">DANA</p>
+                </div>
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+                <p id="extra-info" style="font-style: italic;">"Od 30. studenog 2025., svaki trenutak je poseban."</p>
+            </div>
+
+            <!-- CHAT -->
+            <div class="card">
+                <h2>💬 Brze Poruke</h2>
+                <div id="chat-display">
+                    <div style="color: #aaa; text-align: center; font-size: 0.9rem;">Poruke su vidljive samo dok ne osvježite stranicu</div>
+                </div>
+                <div style="display: flex; gap: 5px;">
+                    <input type="text" id="chat-msg" placeholder="Napiši poruku..." style="margin: 0; flex: 1;">
+                    <button onclick="sendMsg()">></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const users = {
+            "Talli": "30112025",
+            "Zoran": "A7BiN89BoZic22K"
+        };
+
+        let activeUser = "";
+
+        // LOGIN FUNKCIJA
+        function checkLogin() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            if (users[u] && users[u] === p) {
+                activeUser = u;
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                if(u === "Zoran") document.getElementById('admin-panel').style.display = 'block';
+                
+                // Pokreni brojač odmah nakon prijave
+                updateCounter();
+            } else {
+                document.getElementById('error').style.display = 'block';
+            }
+        }
+
+        // GLAVNI BROJAČ (Datum postavljen na 30.11.2025.)
+        function updateCounter() {
+            const startDate = new Date("2025-11-30"); 
+            const now = new Date();
+            
+            // Izračun razlike u milisekundama pa pretvaranje u dane
+            const diffTime = Math.abs(now - startDate);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)); 
+            
+            document.getElementById('days-counter').innerText = diffDays;
+        }
+
+        // CHAT FUNKCIJA
+        function sendMsg() {
+            const input = document.getElementById('chat-msg');
+            if(input.value.trim() === "") return;
+            const box = document.getElementById('chat-display');
+            const m = document.createElement('div');
+            m.className = `msg msg-${activeUser}`;
+            m.innerHTML = `<strong>${activeUser}:</strong> ${input.value}`;
+            box.appendChild(m);
+            input.value = "";
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // ADMIN: UREĐIVANJE TEKSTA
+        let isEdit = false;
+        function toggleEdit() {
+            isEdit = !isEdit;
+            const targets = ['main-title', 'sub-title', 'extra-info', 'name1', 'name2'];
+            targets.forEach(id => {
+                const el = document.getElementById(id);
+                el.contentEditable = isEdit;
+                el.style.border = isEdit ? "1px dashed red" : "none";
+            });
+            alert(isEdit ? "MOD ZA UREĐIVANJE UKLJUČEN!\nKlikni na bilo koji tekst i promijeni ga." : "Uređivanje isključeno.");
+        }
+
+        // ADMIN: PROMJENA TEME
+        function changeTheme(mode) {
+            const r = document.querySelector(':root');
+            if(mode === 'dark') {
+                r.style.setProperty('--bg', '#1e272e');
+                r.style.setProperty('--text', '#f1f2f6');
+                document.querySelectorAll('.card, header').forEach(c => c.style.background = '#2f3542');
+            } else if(mode === 'love') {
+                r.style.setProperty('--bg', '#fff5f7');
+                r.style.setProperty('--primary', '#ff6b81');
+                document.querySelectorAll('.card, header').forEach(c => c.style.background = '#ffffff');
+            } else if(mode === 'summer') {
+                r.style.setProperty('--bg', '#f1f9ff');
+                r.style.setProperty('--primary', '#0094ff');
+                document.querySelectorAll('.card, header').forEach(c => c.style.background = '#ffffff');
+            }
+        }
+
+        // ADMIN: SRCA PADALICE
+        function spawnHearts() {
+            for(let i=0; i<20; i++) {
+                setTimeout(() => {
+                    const h = document.createElement('div');
+                    h.className = 'heart';
+                    h.innerHTML = '❤';
+                    h.style.left = Math.random() * 100 + 'vw';
+                    h.style.top = '-20px';
+                    h.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                    h.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    document.body.appendChild(h);
+                    setTimeout(() => h.remove(), 5000);
+                }, i * 200);
+            }
+        }
+    </script>
+</body>
+</html>
